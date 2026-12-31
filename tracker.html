@@ -4,7 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#07111d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Year Tracker">
     <title>Yearly Progress Tracker</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/tracker-180.png">
     <style>
       :root {
         color-scheme: dark;
@@ -295,6 +300,7 @@
           <span>JARVIS <small>PERSONAL TOOLS</small></span>
         </a>
         <div class="toolbar">
+          <button class="primary-tool" type="button" id="install-app" hidden>Install app</button>
           <label class="year-control" for="year-select">
             <span>YEAR</span>
             <select id="year-select" aria-label="Tracking year">
@@ -1108,7 +1114,10 @@
           cleanDocument.querySelector("#selected-date").removeAttribute("min");
           cleanDocument.querySelector("#selected-date").removeAttribute("max");
           cleanDocument.querySelector("#selected-date").removeAttribute("value");
+          cleanDocument.querySelector("#install-app").hidden = true;
           cleanDocument.querySelector("#today-button").textContent = "Today";
+          cleanDocument.querySelector('link[rel="manifest"]')?.remove();
+          cleanDocument.querySelector('link[rel="apple-touch-icon"]')?.remove();
           cleanDocument.querySelectorAll("#year-select option").forEach((option) => option.removeAttribute("selected"));
           const defaultYearOption = [...cleanDocument.querySelectorAll("#year-select option")].find((option) => option.value === "2027");
           if (defaultYearOption) defaultYearOption.setAttribute("selected", "");
@@ -1158,6 +1167,42 @@
         }
         loadState();
         render();
+      })();
+    </script>
+    <script>
+      (() => {
+        const installButton = document.querySelector("#install-app");
+        let installPrompt;
+
+        window.addEventListener("beforeinstallprompt", (event) => {
+          event.preventDefault();
+          installPrompt = event;
+          installButton.hidden = false;
+        });
+
+        installButton.addEventListener("click", async () => {
+          if (!installPrompt) return;
+          const prompt = installPrompt;
+          installPrompt = null;
+          installButton.hidden = true;
+          try {
+            await prompt.prompt();
+            await prompt.userChoice;
+          } catch (error) {
+            console.error("Could not install the tracker app:", error);
+          }
+        });
+
+        window.addEventListener("appinstalled", () => {
+          installPrompt = null;
+          installButton.hidden = true;
+        });
+
+        if ("serviceWorker" in navigator && location.protocol !== "file:") {
+          navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" }).catch((error) => {
+            console.error("Could not enable offline tracker support:", error);
+          });
+        }
       })();
     </script>
   </body>
