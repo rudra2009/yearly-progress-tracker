@@ -3,32 +3,34 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0b1110">
+    <meta name="theme-color" content="#07111d">
     <title>Yearly Progress Tracker</title>
     <style>
       :root {
         color-scheme: dark;
-        --bg: #0b1110;
-        --panel: #111a17;
-        --panel-soft: #141e1a;
-        --line: rgba(182, 205, 180, .11);
-        --text: #edf3e9;
-        --muted: #8b9b8d;
-        --green: #b6d895;
-        --orange: #e8a684;
-        --shadow: rgba(0, 0, 0, .12);
+        --bg: #07111d;
+        --panel: rgba(11, 24, 38, .93);
+        --panel-soft: #0e1d2b;
+        --line: rgba(121, 194, 230, .15);
+        --text: #eaf6ff;
+        --muted: #8299ae;
+        --green: #78e5ff;
+        --orange: #ff9e85;
+        --violet: #9d91ff;
+        --shadow: rgba(0, 0, 0, .24);
       }
       body[data-theme="light"] {
         color-scheme: light;
-        --bg: #f3f5ef;
-        --panel: #fff;
-        --panel-soft: #f7f9f4;
-        --line: rgba(44, 66, 43, .14);
-        --text: #1d2b20;
-        --muted: #68776a;
-        --green: #5d803f;
-        --orange: #bd6845;
-        --shadow: rgba(36, 56, 34, .06);
+        --bg: #edf4f8;
+        --panel: rgba(255, 255, 255, .94);
+        --panel-soft: #f4f9fc;
+        --line: rgba(39, 103, 139, .15);
+        --text: #142b3d;
+        --muted: #607b8e;
+        --green: #087c9a;
+        --orange: #b45f48;
+        --violet: #6454c7;
+        --shadow: rgba(37, 82, 104, .08);
       }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
@@ -36,7 +38,13 @@
         min-width: 320px;
         min-height: 100vh;
         margin: 0;
-        background: radial-gradient(ellipse at 12% 3%, rgba(92, 124, 80, .12), transparent 30%), var(--bg);
+        background-color: var(--bg);
+        background-image:
+          radial-gradient(ellipse at 10% 2%, rgba(22, 176, 226, .13), transparent 32%),
+          radial-gradient(ellipse at 88% 38%, rgba(112, 92, 229, .09), transparent 30%),
+          linear-gradient(rgba(119, 190, 224, .025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(119, 190, 224, .025) 1px, transparent 1px);
+        background-size: auto, auto, 34px 34px, 34px 34px;
         color: var(--text);
         font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         transition: background .2s ease, color .2s ease;
@@ -48,11 +56,11 @@
       .topbar { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
       .brand { display: inline-flex; flex: none; gap: 11px; align-items: center; color: var(--text); text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .11em; }
       .brand small { display: block; margin-top: 4px; color: var(--muted); font: 8px "DM Mono", monospace; letter-spacing: .12em; }
-      .brand-mark { width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid rgba(182, 216, 149, .5); border-radius: 50%; color: var(--green); font: 16px Georgia, serif; }
+      .brand-mark { width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid rgba(120, 229, 255, .55); border-radius: 50%; color: var(--green); font: 16px Georgia, serif; box-shadow: 0 0 17px rgba(58, 195, 238, .15); }
       .toolbar { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 7px; }
       .toolbar button, .year-control select { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); background: var(--panel); font-size: 9px; cursor: pointer; }
-      .toolbar button:hover, .year-control select:hover { border-color: rgba(182, 216, 149, .45); color: var(--text); }
-      .toolbar .primary-tool { border-color: rgba(182, 216, 149, .3); color: var(--green); }
+      .toolbar button:hover, .year-control select:hover { border-color: rgba(120, 229, 255, .45); color: var(--text); }
+      .toolbar .primary-tool { border-color: rgba(120, 229, 255, .34); color: var(--green); box-shadow: inset 0 0 18px rgba(58, 195, 238, .05); }
       .year-control { display: flex; align-items: center; gap: 7px; color: var(--muted); font: 8px "DM Mono", monospace; letter-spacing: .1em; }
       .year-control select { color: var(--text); font: 11px "DM Mono", monospace; }
       .intro { padding: 35px 0 20px; }
@@ -67,7 +75,7 @@
       .year-stamp small { max-width: 65px; color: var(--muted); font: 7px/1.6 "DM Mono", monospace; letter-spacing: .08em; }
       .stats { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 11px; }
       .stat-card { min-height: 108px; padding: 14px 16px 12px; border: 1px solid var(--line); border-radius: 8px; background: linear-gradient(145deg, var(--panel-soft), var(--panel)); box-shadow: 0 5px 22px var(--shadow); }
-      .stat-highlight { border-color: rgba(182, 216, 149, .28); }
+      .stat-highlight { border-color: rgba(120, 229, 255, .3); box-shadow: 0 0 24px rgba(34, 166, 213, .08), inset 0 0 22px rgba(34, 166, 213, .035); }
       .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font: 7px "DM Mono", monospace; letter-spacing: .12em; }
       .stat-icon { color: var(--muted); font-size: 14px; }
       .stat-icon.positive { color: var(--green); }
@@ -84,8 +92,8 @@
       .tab-panel[hidden] { display: none; }
       .section-heading { display: flex; align-items: end; justify-content: space-between; margin: 0 0 12px; }
       .section-heading h2 { margin: 7px 0 0; font-size: 17px; font-weight: 500; letter-spacing: -.025em; }
-      .content-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr); gap: 13px; align-items: start; }
-      .card { min-width: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); box-shadow: 0 5px 22px var(--shadow); }
+      .content-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(320px, .95fr); gap: 13px; align-items: start; }
+      .card { min-width: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); box-shadow: 0 5px 22px var(--shadow); backdrop-filter: blur(14px); }
       .heatmap-card { padding: 17px; }
       .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
       .card-heading > div { display: grid; gap: 5px; }
@@ -93,17 +101,17 @@
       .card-heading > div > span { color: var(--muted); font-size: 9px; }
       .heat-legend { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 7px; }
       .heat-legend i, .heat-day { width: 10px; height: 10px; border-radius: 2px; background: var(--line); }
-      .heat-legend .heat-level-1, .heat-day.heat-level-1 { background: #526947; }
-      .heat-legend .heat-level-2, .heat-day.heat-level-2 { background: #759452; }
-      .heat-legend .heat-level-3, .heat-day.heat-level-3 { background: #9fbe6c; }
-      .heat-legend .heat-level-4, .heat-day.heat-level-4 { background: #c7df91; }
-      body[data-theme="light"] .heat-legend .heat-level-1, body[data-theme="light"] .heat-day.heat-level-1 { background: #c4d6b6; }
-      body[data-theme="light"] .heat-legend .heat-level-2, body[data-theme="light"] .heat-day.heat-level-2 { background: #9ebd82; }
-      body[data-theme="light"] .heat-legend .heat-level-3, body[data-theme="light"] .heat-day.heat-level-3 { background: #7da85b; }
-      body[data-theme="light"] .heat-legend .heat-level-4, body[data-theme="light"] .heat-day.heat-level-4 { background: #557f36; }
+      .heat-legend .heat-level-1, .heat-day.heat-level-1 { background: #17495f; }
+      .heat-legend .heat-level-2, .heat-day.heat-level-2 { background: #167791; }
+      .heat-legend .heat-level-3, .heat-day.heat-level-3 { background: #20abc3; }
+      .heat-legend .heat-level-4, .heat-day.heat-level-4 { background: #78e5ff; }
+      body[data-theme="light"] .heat-legend .heat-level-1, body[data-theme="light"] .heat-day.heat-level-1 { background: #d0eef4; }
+      body[data-theme="light"] .heat-legend .heat-level-2, body[data-theme="light"] .heat-day.heat-level-2 { background: #9bd9e5; }
+      body[data-theme="light"] .heat-legend .heat-level-3, body[data-theme="light"] .heat-day.heat-level-3 { background: #54b5ce; }
+      body[data-theme="light"] .heat-legend .heat-level-4, body[data-theme="light"] .heat-day.heat-level-4 { background: #167b9a; }
       .heatmap-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 7px; }
       .heat-month { min-width: 0; padding: 5px; border: 1px solid transparent; border-radius: 5px; background: transparent; text-align: left; cursor: pointer; }
-      .heat-month:hover, .heat-month.active { border-color: rgba(182, 216, 149, .3); background: rgba(182, 216, 149, .04); }
+      .heat-month:hover, .heat-month.active { border-color: rgba(120, 229, 255, .32); background: rgba(45, 174, 215, .06); }
       .heat-month-name { display: block; margin-bottom: 6px; color: var(--muted); font: 7px "DM Mono", monospace; letter-spacing: .07em; text-transform: uppercase; }
       .heat-month-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
       .heat-day { width: 100%; aspect-ratio: 1; max-width: 12px; padding: 0; border: 0; cursor: pointer; }
@@ -111,32 +119,45 @@
       .heat-day.heat-none { background: var(--line); }
       .heat-day.heat-missed { background: var(--orange); opacity: .72; }
       .heat-day.blank { visibility: hidden; }
-      .daily-card { padding: 17px 18px 0; }
-      .daily-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+      .daily-card { position: relative; overflow: hidden; padding: 17px 18px 0; background: linear-gradient(160deg, rgba(15, 34, 51, .98), var(--panel) 52%); }
+      .daily-card::before { position: absolute; top: 0; right: 18px; left: 18px; height: 1px; background: linear-gradient(90deg, transparent, var(--green), var(--violet), transparent); box-shadow: 0 0 12px rgba(120, 229, 255, .42); content: ""; }
+      body[data-theme="light"] .daily-card { background: linear-gradient(160deg, #fff, var(--panel) 56%); }
+      .daily-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-bottom: 13px; }
+      .daily-header-main { grid-column: 1 / -1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
       .daily-header h2 { margin: 7px 0 3px; font-size: 19px; font-weight: 500; }
       .daily-header p { margin: 0; color: var(--muted); font-size: 9px; }
-      .date-control { display: flex; flex: none; align-items: center; gap: 4px; }
+      .checklist-meter { width: 49px; height: 49px; flex: none; display: grid; align-content: center; justify-items: center; gap: 1px; border: 1px solid rgba(120, 229, 255, .28); border-radius: 50%; color: var(--text); background: conic-gradient(var(--green) 0%, var(--line) 0); box-shadow: 0 0 19px rgba(50, 180, 225, .12), inset 0 0 14px rgba(64, 176, 220, .09); }
+      .checklist-meter span { font: 13px "DM Mono", monospace; }
+      .checklist-meter small { color: var(--muted); font: 6px "DM Mono", monospace; letter-spacing: .11em; }
+      .date-control { grid-column: 1 / -1; justify-self: end; display: flex; align-items: center; gap: 4px; }
       .date-control button { width: 27px; height: 29px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); background: transparent; cursor: pointer; }
       .date-control button:hover { border-color: var(--green); color: var(--green); }
       .date-control input { width: 125px; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 4px; color: var(--text); color-scheme: dark; background: var(--panel-soft); font-size: 9px; }
       body[data-theme="light"] .date-control input { color-scheme: light; }
       .habit-form { display: grid; grid-template-columns: minmax(100px, 1fr) 108px auto; gap: 6px; margin-bottom: 12px; }
       .habit-form input, .habit-form select, .goal-form input, .goal-form select { min-width: 0; padding: 9px 10px; outline: 0; border: 1px solid var(--line); border-radius: 5px; color: var(--text); background: var(--panel-soft); font-size: 9px; }
-      .habit-form input:focus, .habit-form select:focus, .goal-form input:focus, .goal-form select:focus { border-color: rgba(182, 216, 149, .55); }
+      .habit-form input:focus, .habit-form select:focus, .goal-form input:focus, .goal-form select:focus { border-color: rgba(120, 229, 255, .58); box-shadow: 0 0 0 2px rgba(48, 175, 216, .08); }
       .habit-form input::placeholder, .goal-form input::placeholder { color: var(--muted); }
-      .habit-form button, .goal-form button { padding: 0 10px; border: 1px solid rgba(182, 216, 149, .28); border-radius: 5px; color: var(--green); background: rgba(145, 174, 116, .1); font-size: 9px; cursor: pointer; }
-      .habit-form button:hover, .goal-form button:hover { background: rgba(145, 174, 116, .2); }
+      .habit-form button, .goal-form button { padding: 0 10px; border: 1px solid rgba(120, 229, 255, .3); border-radius: 5px; color: var(--green); background: rgba(43, 164, 207, .1); font-size: 9px; cursor: pointer; }
+      .habit-form button:hover, .goal-form button:hover { background: rgba(43, 164, 207, .2); }
       .habit-form .cancel-edit { display: none; padding: 0 7px; }
       .habit-form.is-editing { grid-template-columns: minmax(90px, 1fr) 100px auto auto; }
       .habit-form.is-editing .cancel-edit { display: block; }
+      .checklist-hint { margin: -3px 0 8px; color: var(--muted); font-size: 8px; line-height: 1.5; }
       .habit-list, .goal-list { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
-      .habit-item, .goal-item { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel-soft); }
+      .habit-item, .goal-item { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 5px; background: linear-gradient(105deg, rgba(24, 55, 77, .38), var(--panel-soft) 65%); }
+      .habit-item { position: relative; overflow: hidden; transition: border-color .16s ease, transform .16s ease, background .16s ease; }
+      .habit-item::before { position: absolute; top: 8px; bottom: 8px; left: 0; width: 2px; background: var(--green); opacity: .38; content: ""; }
+      .habit-item:hover { transform: translateX(2px); border-color: rgba(120, 229, 255, .28); }
+      .habit-item.is-completed::before { opacity: 1; box-shadow: 0 0 9px var(--green); }
+      .habit-item.is-missed::before { background: var(--orange); opacity: .85; }
+      body[data-theme="light"] .habit-item, body[data-theme="light"] .goal-item { background: linear-gradient(105deg, rgba(74, 163, 190, .08), var(--panel-soft) 65%); }
       .habit-details { min-width: 0; display: grid; gap: 4px; }
       .habit-name, .goal-name { min-width: 0; overflow-wrap: anywhere; color: var(--text); font-size: 9px; line-height: 1.45; }
       .habit-category { width: fit-content; max-width: 100%; padding: 2px 5px; overflow: hidden; border-radius: 3px; color: var(--muted); background: var(--line); font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
       .habit-actions, .goal-actions { display: flex; flex: none; gap: 4px; }
       .status-button, .small-button { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); background: transparent; cursor: pointer; }
-      .complete-button:hover, .complete-button[aria-pressed="true"] { border-color: rgba(182, 216, 149, .55); color: var(--green); background: rgba(182, 216, 149, .1); }
+      .complete-button:hover, .complete-button[aria-pressed="true"] { border-color: rgba(120, 229, 255, .62); color: var(--green); background: rgba(55, 180, 220, .12); box-shadow: 0 0 12px rgba(50, 180, 225, .12); }
       .missed-button:hover, .missed-button[aria-pressed="true"] { border-color: rgba(232, 166, 132, .5); color: var(--orange); background: rgba(232, 166, 132, .09); }
       .small-button { width: auto; min-width: 24px; padding: 0 5px; border-color: transparent; font-size: 8px; }
       .small-button:hover { border-color: var(--line); color: var(--text); }
@@ -175,8 +196,8 @@
       .months-card { padding: 17px; }
       .month-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
       .month-tile { min-width: 0; padding: 10px 9px 9px; text-align: left; border: 1px solid var(--line); border-radius: 5px; background: var(--panel-soft); cursor: pointer; transition: border-color .16s ease, background .16s ease; }
-      .month-tile:hover { border-color: rgba(182, 216, 149, .35); }
-      .month-tile.selected { border-color: rgba(182, 216, 149, .5); background: rgba(139, 173, 109, .1); }
+      .month-tile:hover { border-color: rgba(120, 229, 255, .4); }
+      .month-tile.selected { border-color: rgba(120, 229, 255, .56); background: rgba(36, 158, 196, .11); box-shadow: inset 0 0 16px rgba(46, 166, 202, .07); }
       .month-top, .month-bottom { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
       .month-top strong { overflow: hidden; color: var(--text); font-size: 9px; font-weight: 500; text-overflow: ellipsis; }
       .month-top > span { color: var(--muted); font: 7px "DM Mono", monospace; }
@@ -209,7 +230,7 @@
       .dialog-header button { width: 27px; height: 27px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); background: transparent; cursor: pointer; }
       .category-form { display: flex; gap: 7px; margin-bottom: 12px; }
       .category-form input { min-width: 0; flex: 1; padding: 9px; border: 1px solid var(--line); border-radius: 4px; color: var(--text); background: var(--panel-soft); font-size: 9px; }
-      .category-form button { padding: 0 10px; border: 1px solid rgba(182, 216, 149, .32); border-radius: 4px; color: var(--green); background: transparent; font-size: 9px; cursor: pointer; }
+      .category-form button { padding: 0 10px; border: 1px solid rgba(120, 229, 255, .34); border-radius: 4px; color: var(--green); background: transparent; font-size: 9px; cursor: pointer; }
       .category-list { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
       .category-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 9px; }
       .category-item input { min-width: 0; width: 100%; padding: 5px; border: 1px solid var(--line); border-radius: 3px; color: var(--text); background: var(--panel-soft); font-size: 9px; }
@@ -221,7 +242,7 @@
       .page-footer a { color: var(--green); text-decoration: none; letter-spacing: .02em; }
       .page-footer a:hover { text-decoration: underline; }
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-      @media (max-width: 850px) {
+      @media (max-width: 1024px) {
         .app-shell { width: min(680px, calc(100% - 36px)); }
         .content-grid { grid-template-columns: 1fr; }
         .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -245,7 +266,7 @@
         .heat-month { padding: 4px; }
         .heat-day { max-width: 10px; }
         .daily-card { padding: 13px 11px 0; }
-        .daily-header { align-items: flex-start; flex-direction: column; }
+        .daily-header-main { align-items: flex-start; }
         .date-control { width: 100%; }
         .date-control input { flex: 1; }
         .habit-form { grid-template-columns: minmax(0, 1fr) 94px; }
@@ -339,7 +360,10 @@
 
           <section class="card daily-card" aria-labelledby="selected-date-title">
             <div class="daily-header">
-              <div><div class="eyebrow"><span></span> DAILY CHECK-IN</div><h2 id="selected-date-title">January 1</h2><p id="daily-summary">Add your first habit to get started.</p></div>
+              <div class="daily-header-main">
+                <div><div class="eyebrow"><span></span> DAILY CHECKLIST</div><h2 id="selected-date-title">January 1</h2><p id="daily-summary">Add your first habit to get started.</p></div>
+                <div class="checklist-meter" id="checklist-meter" role="img" aria-label="0% of daily habits complete"><span id="daily-percentage">0%</span><small>DONE</small></div>
+              </div>
               <div class="date-control">
                 <button type="button" id="previous-day" aria-label="Previous day">‹</button>
                 <label class="sr-only" for="selected-date">Selected date</label>
@@ -355,6 +379,7 @@
               <button type="submit" id="habit-submit">＋ Add habit</button>
               <button type="button" class="cancel-edit" id="cancel-edit">Cancel</button>
             </form>
+            <p class="checklist-hint">Mark each habit complete ✓ or missed ×. Select again to clear.</p>
             <ul class="habit-list" id="habit-list"></ul>
             <div class="empty-state" id="habit-empty">
               <div class="empty-mark">✳</div><strong>Make room for a good habit.</strong><span>Add something you want to show up for each day.</span>
@@ -679,6 +704,9 @@
           $("#selected-date").min = `${selectedYear}-01-01`;
           $("#selected-date").max = `${selectedYear}-12-31`;
           const stats = getDayStats(selectedDate);
+          $("#daily-percentage").textContent = `${stats.percentage}%`;
+          $("#checklist-meter").style.background = `conic-gradient(var(--green) ${stats.percentage}%, var(--line) ${stats.percentage}% 100%)`;
+          $("#checklist-meter").setAttribute("aria-label", `${stats.percentage}% of daily habits complete`);
           $("#daily-summary").textContent = stats.total
             ? `${stats.completed} completed · ${stats.missed} missed · ${stats.total - stats.checked} still to do`
             : "Add your first habit to get started.";
@@ -1046,6 +1074,9 @@
           clean("#day-count", "365 DAYS");
           clean("#selected-date-title", "January 1");
           clean("#daily-summary", "Add your first habit to get started.");
+          clean("#daily-percentage", "0%");
+          cleanDocument.querySelector("#checklist-meter").style.background = "conic-gradient(var(--green) 0%, var(--line) 0)";
+          cleanDocument.querySelector("#checklist-meter").setAttribute("aria-label", "0% of daily habits complete");
           clean("#habit-submit", "＋ Add habit");
           clean("#theme-toggle", "Light mode");
           clean("#storage-notice", "Saved privately in this browser.");
