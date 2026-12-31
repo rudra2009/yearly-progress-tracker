@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "yearly-progress-tracker-v1";
+const CACHE_NAME = "yearly-progress-tracker-v2";
 const TRACKER_URL = new URL("tracker.html", self.registration.scope).href;
 const APP_SHELL_URLS = [
   TRACKER_URL,
@@ -39,11 +39,14 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate" && requestUrl.pathname === trackerPath) {
     event.respondWith(
       fetch(request)
-        .then((response) => {
+        .then(async (response) => {
           if (response.ok) {
-            caches.open(CACHE_NAME)
-              .then((cache) => cache.put(TRACKER_URL, response.clone()))
-              .catch((error) => console.error("Could not update the offline tracker cache:", error));
+            try {
+              const cache = await caches.open(CACHE_NAME);
+              await cache.put(TRACKER_URL, response.clone());
+            } catch (error) {
+              console.error("Could not update the offline tracker cache:", error);
+            }
           }
           return response;
         })
