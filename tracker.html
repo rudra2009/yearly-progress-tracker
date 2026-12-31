@@ -116,6 +116,8 @@
       .heat-month-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
       .heat-day { width: 100%; aspect-ratio: 1; max-width: 12px; padding: 0; border: 0; cursor: pointer; }
       .heat-day:hover, .heat-day.selected { outline: 1px solid var(--text); outline-offset: 1px; }
+      .heat-day.today { position: relative; z-index: 1; outline: 1px solid var(--green); outline-offset: 2px; box-shadow: 0 0 10px rgba(72, 195, 235, .34); animation: today-pulse 2.4s ease-in-out infinite; }
+      .heat-month.current .heat-month-name::after { color: var(--green); content: " · TODAY"; font-size: 6px; }
       .heat-day.heat-none { background: var(--line); }
       .heat-day.heat-missed { background: var(--orange); opacity: .72; }
       .heat-day.blank { visibility: hidden; }
@@ -132,6 +134,7 @@
       .date-control { grid-column: 1 / -1; justify-self: end; display: flex; align-items: center; gap: 4px; }
       .date-control button { width: 27px; height: 29px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); background: transparent; cursor: pointer; }
       .date-control button:hover { border-color: var(--green); color: var(--green); }
+      .date-control .today-button { width: auto; padding: 0 9px; border-color: rgba(120, 229, 255, .36); color: var(--green); font: 8px "DM Mono", monospace; }
       .date-control input { width: 125px; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 4px; color: var(--text); color-scheme: dark; background: var(--panel-soft); font-size: 9px; }
       body[data-theme="light"] .date-control input { color-scheme: light; }
       .habit-form { display: grid; grid-template-columns: minmax(100px, 1fr) 108px auto; gap: 6px; margin-bottom: 12px; }
@@ -242,6 +245,7 @@
       .page-footer a { color: var(--green); text-decoration: none; letter-spacing: .02em; }
       .page-footer a:hover { text-decoration: underline; }
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+      @keyframes today-pulse { 50% { box-shadow: 0 0 16px rgba(72, 195, 235, .58); } }
       @media (max-width: 1024px) {
         .app-shell { width: min(680px, calc(100% - 36px)); }
         .content-grid { grid-template-columns: 1fr; }
@@ -366,6 +370,7 @@
               </div>
               <div class="date-control">
                 <button type="button" id="previous-day" aria-label="Previous day">‹</button>
+                <button type="button" class="today-button" id="today-button">Today</button>
                 <label class="sr-only" for="selected-date">Selected date</label>
                 <input type="date" id="selected-date">
                 <button type="button" id="next-day" aria-label="Next day">›</button>
@@ -465,9 +470,12 @@
         const habitList = $("#habit-list");
         const goalList = $("#goal-list");
         const categoriesDialog = $("#categories-dialog");
+        let todayDate = toDateString(new Date());
+        let todayYear = Number(todayDate.slice(0, 4));
+        ensureYearOption(todayYear);
         let selectedYear = Number(yearSelect.value);
         let selectedMonth = 0;
-        let selectedDate = `${selectedYear}-01-01`;
+        let selectedDate = selectedYear === todayYear ? todayDate : `${selectedYear}-01-01`;
         let editingHabitId = null;
         let state = { schemaVersion: 2, categories: [...DEFAULT_CATEGORIES], habits: [], marks: {}, monthlyGoals: {} };
         let storageError = "";
@@ -486,6 +494,15 @@
 
         function toDateString(date) {
           return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+        }
+
+        function ensureYearOption(year) {
+          if ([...yearSelect.options].some((option) => Number(option.value) === year)) return;
+          const option = document.createElement("option");
+          option.value = String(year);
+          option.textContent = String(year);
+          yearSelect.add(option);
+          yearSelect.replaceChildren(...[...yearSelect.options].sort((a, b) => Number(a.value) - Number(b.value)));
         }
 
         function displayDate(value, options = { month: "long", day: "numeric" }) {
@@ -675,10 +692,12 @@
               const stats = getDayStats(date);
               const level = habits.length && stats.checked ? Math.max(1, Math.ceil(stats.percentage / 25)) : 0;
               const colorClass = stats.checked && !stats.completed ? "heat-missed" : level ? `heat-level-${level}` : "heat-none";
-              const label = `${displayDate(date)}, ${stats.completed} completed of ${habits.length} habits`;
-              days += `<button type="button" class="heat-day ${colorClass}${date === selectedDate ? " selected" : ""}" data-date="${date}" aria-label="${escapeHTML(label)}" aria-pressed="${date === selectedDate}" title="${escapeHTML(label)}"></button>`;
+              const isToday = date === todayDate;
+              const label = `${isToday ? "Today, " : ""}${displayDate(date)}, ${stats.completed} completed of ${habits.length} habits`;
+              days += `<button type="button" class="heat-day ${colorClass}${date === selectedDate ? " selected" : ""}${isToday ? " today" : ""}" data-date="${date}" aria-label="${escapeHTML(label)}" aria-pressed="${date === selectedDate}" title="${escapeHTML(label)}"></button>`;
             }
-            return `<div class="heat-month${month === dateFromString(selectedDate).getMonth() ? " active" : ""}"><span class="heat-month-name">${name}</span><div class="heat-month-days">${days}</div></div>`;
+            const isCurrentMonth = selectedYear === todayYear && month === dateFromString(todayDate).getMonth();
+            return `<div class="heat-month${month === dateFromString(selectedDate).getMonth() ? " active" : ""}${isCurrentMonth ? " current" : ""}"><span class="heat-month-name">${name}</span><div class="heat-month-days">${days}</div></div>`;
           }).join("");
         }
 
@@ -845,6 +864,7 @@
         function setSelectedDate(date) {
           if (dateFromString(date).getFullYear() !== selectedYear) return;
           selectedDate = date;
+          selectedMonth = dateFromString(date).getMonth();
           render();
         }
 
@@ -872,7 +892,18 @@
         $("#goals-tab").addEventListener("click", () => setView("goals"));
         yearSelect.addEventListener("change", () => {
           selectedYear = Number(yearSelect.value);
-          selectedDate = `${selectedYear}-01-01`;
+          selectedDate = selectedYear === todayYear ? todayDate : `${selectedYear}-01-01`;
+          selectedMonth = dateFromString(selectedDate).getMonth();
+          resetHabitForm();
+          render();
+        });
+        $("#today-button").addEventListener("click", () => {
+          refreshToday();
+          ensureYearOption(todayYear);
+          yearSelect.value = String(todayYear);
+          selectedYear = todayYear;
+          selectedMonth = dateFromString(todayDate).getMonth();
+          selectedDate = todayDate;
           resetHabitForm();
           render();
         });
@@ -890,6 +921,25 @@
         heatmapGrid.addEventListener("click", (event) => {
           const day = event.target.closest("[data-date]");
           if (day) setSelectedDate(day.dataset.date);
+        });
+        function refreshToday() {
+          const nextDate = toDateString(new Date());
+          if (nextDate === todayDate) return;
+          const wasViewingToday = selectedDate === todayDate;
+          todayDate = nextDate;
+          todayYear = Number(todayDate.slice(0, 4));
+          ensureYearOption(todayYear);
+          if (wasViewingToday) {
+            selectedYear = todayYear;
+            selectedMonth = dateFromString(todayDate).getMonth();
+            selectedDate = todayDate;
+            yearSelect.value = String(todayYear);
+          }
+          render();
+        }
+        window.setInterval(refreshToday, 60_000);
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) refreshToday();
         });
         $("#habit-form").addEventListener("submit", (event) => {
           event.preventDefault();
@@ -1058,8 +1108,10 @@
           cleanDocument.querySelector("#selected-date").removeAttribute("min");
           cleanDocument.querySelector("#selected-date").removeAttribute("max");
           cleanDocument.querySelector("#selected-date").removeAttribute("value");
+          cleanDocument.querySelector("#today-button").textContent = "Today";
           cleanDocument.querySelectorAll("#year-select option").forEach((option) => option.removeAttribute("selected"));
-          cleanDocument.querySelector('#year-select option[value="2027"]').setAttribute("selected", "");
+          const defaultYearOption = [...cleanDocument.querySelectorAll("#year-select option")].find((option) => option.value === "2027");
+          if (defaultYearOption) defaultYearOption.setAttribute("selected", "");
           cleanDocument.querySelector("#error-banner").classList.remove("visible");
           cleanDocument.querySelector("#storage-notice").classList.remove("error");
           clean("#heading-year", "2027");
